@@ -1,33 +1,25 @@
 import { useEffect, useState } from "react"
-import { dataStreetType, dataTotalStreet } from "./Utils"
+import { dataStreetType, dataTotalStreet, streetLengthKm, streetStyles, formatNumber } from "./Utils"
 import { connect } from 'react-redux';
 import { setShowTypeSTR,setShowSTR,setShowPopupSTR } from '../middleware/Reducer'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { faCaretDown,faCaretUp } from '@fortawesome/free-solid-svg-icons'
+import { faChevronDown } from '@fortawesome/free-solid-svg-icons'
+
+const noPopup = dataStreetType.map(() => false)
+
+// Urutan legend: kelas tertinggi (tol) di atas, sama seperti urutan tumpuk di peta
+const legendOrder = dataStreetType.map((_,index) => index)
+    .sort((a,b) => streetStyles[b].rank - streetStyles[a].rank)
 
 function MenuStreet({setShowTypeSTR,setShowSTR,setShowPopupSTR}) {
-    const [isShow,setIsShow] = useState(false)
-    const [isHide,setIsHide] = useState(false)
-    const [showStreet,setShowStreet] = useState([false,false,false,false,false,false,false,false])
-    const colorStreet = [
-        'bg-[#0ec799]',
-        'bg-[#0f77ab]',
-        'bg-[#7a0fab]',
-        'bg-[#ab0f65]',
-        'bg-[#ab0f1c]',
-        'bg-[#ab600f]',
-        'bg-[#41ab0f]',
-        'bg-[#0b043b]']
-
-    const handleCheckboxClick = (event) => {
-        event.stopPropagation()
-      };
+    const [isShow,setIsShow] = useState(true)
+    const [isHide,setIsHide] = useState(true)
+    const [showStreet,setShowStreet] = useState(dataStreetType.map(() => true))
 
     function handleCloseMenu() {
         setIsShow(!isShow)
         if(isShow) {
-            const statePopup = [false,false,false,false,false,false,false,false]
-            setShowPopupSTR(statePopup)
+            setShowPopupSTR(noPopup)
         }
     }
 
@@ -39,30 +31,18 @@ function MenuStreet({setShowTypeSTR,setShowSTR,setShowPopupSTR}) {
 
     function handleHideStreet() {
         setIsHide(!isHide)
-        if (isHide) {
-            const dataNew = [...showStreet]
-            dataNew.map((query,index) => {
-                dataNew[index] = false
-            })
-            setShowStreet(dataNew)
-        } else if (!isHide) {
-            const dataNew = [...showStreet]
-            dataNew.map((query,index) => {
-                dataNew[index] = true
-            })
-            setShowStreet(dataNew)
-        }
+        setShowStreet(showStreet.map(() => !isHide))
     }
 
     function handleShowPopupStreet(index) {
         if(isHide) {
-            const statePopup = [false,false,false,false,false,false,false,false]
-            statePopup[index] = !statePopup[index]
+            const statePopup = [...noPopup]
+            statePopup[index] = true
 
             setShowPopupSTR(statePopup)
         }
     }
-    
+
     useEffect(() => {
         setShowSTR(isHide)
     },[isHide])
@@ -72,34 +52,41 @@ function MenuStreet({setShowTypeSTR,setShowSTR,setShowPopupSTR}) {
     },[showStreet])
 
     return (
-        <div className="w-full h-fit">
-            <div className={`w-full h-10 bg-white px-3 flex text-primary justify-between items-center shadow-md z-20 ${isShow? 'rounded-t-lg':'rounded-lg'} hover:bg-gray-100`} onClick={handleCloseMenu}>
-                <div className='w-fit h-full flex justify-center items-center gap-x-2'>
-                    <input type='checkbox' checked={isHide} onChange={handleHideStreet} onClick={handleCheckboxClick} />
-                    <span className="text-sm font-semibold flex">Area Jalan</span>
-                </div>
-                {
-                    !isShow?
-                    <FontAwesomeIcon icon={faCaretDown} />
-                    :
-                    <FontAwesomeIcon icon={faCaretUp} />
-                }
+        <section className="panel-section">
+            <div className="section-head">
+                <button type='button' className='section-toggle' aria-expanded={isShow} onClick={handleCloseMenu}>
+                    <FontAwesomeIcon icon={faChevronDown} className={`h-3 w-3 text-ink/40 transition-transform ${isShow?'':'-rotate-90'}`} />
+                    <span>Jaringan jalan</span>
+                    <span className="section-count">{dataStreetType.length}</span>
+                </button>
+                <input type='checkbox' role='switch' aria-label='Tampilkan jaringan jalan di peta' className='switch' checked={isHide} onChange={handleHideStreet} />
             </div>
-            <div className={`menu-legend ${isShow?'max-h-fit rounded-b-lg':'max-h-0'}`}>
-                {
-                    dataStreetType.map((query,index)=>
-                    <div key={index} onClick={()=>handleShowPopupStreet(index)} className={`w-full h-12 px-2 ${isHide? "bg-white text-black hover:bg-gray-100":"bg-gray-100 text-gray-500"} flex justify-between items-center gap-x-2 border-t`}>
-                        {/* <div className={`w-4 h-4 ${colorStreet[index]}`} /> */}
-                        <div className={`w-12 h-6 text-[9px] ${colorStreet[index]} text-white rounded-full text-center flex items-center justify-center`}>{dataTotalStreet[index]}</div>
-                        <div className="text-sm  w-full max-w-[80%] flex justify-start items-center gap-x-2">
-                            <span>{query}</span>
-                        </div>
-                        <input type='checkbox' checked={showStreet[index]} disabled={isHide? false:true} onChange={() => handleShowStreet(index)}/>
-                    </div>
-                    )
-                }
-            </div>
-        </div>
+            {
+                isShow &&
+                <ul className="pb-2">
+                    {
+                        legendOrder.map((index)=> {
+                            const { color, weight, dashArray, casing } = streetStyles[index]
+                            const on = isHide && showStreet[index]
+                            return (
+                            <li key={index} className="flex items-center pr-4">
+                                <button type='button' disabled={!on} onClick={()=>handleShowPopupStreet(index)} className="row">
+                                    {/* contoh garis = simbol yang sama dengan di peta */}
+                                    <svg width="30" height="12" aria-hidden="true" className={`shrink-0 rounded-sm bg-surface ${on?'':'opacity-40'}`}>
+                                        {casing && <line x1="0" y1="6" x2="30" y2="6" stroke="#fff" strokeWidth={weight + 2.5} />}
+                                        <line x1="0" y1="6" x2="30" y2="6" stroke={color} strokeWidth={weight} strokeDasharray={dashArray} />
+                                    </svg>
+                                    <span className="flex-1 leading-snug">{dataStreetType[index].replace(/^Jalan /,'')}</span>
+                                    <span className="shrink-0 text-xs tabular-nums text-ink/50" title={`${formatNumber(dataTotalStreet[index])} ruas`}>{formatNumber(streetLengthKm[index],1)} km</span>
+                                </button>
+                                <input type='checkbox' aria-label={`Tampilkan ${dataStreetType[index]}`} className='h-4 w-4 shrink-0 accent-primary-700' checked={showStreet[index]} disabled={!isHide} onChange={() => handleShowStreet(index)}/>
+                            </li>
+                            )
+                        })
+                    }
+                </ul>
+            }
+        </section>
     )
 }
 

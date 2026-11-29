@@ -2,22 +2,132 @@
 @tailwind components;
 @tailwind utilities;
 
-.side-menu {
-    @apply w-64 h-full bg-gray-200 flex flex-col justify-between items-center px-2 py-2 gap-y-1 overflow-y-auto;
+@layer base {
+    button:focus-visible,
+    input:focus-visible {
+        @apply outline outline-2 outline-offset-2 outline-primary-700;
+    }
 }
 
-.menu-legend {
-    @apply w-full h-fit bg-gray-100 flex flex-col justify-start items-start overflow-hidden border shadow-sm;
+@layer components {
+    /* Panel utama: sheet bawah di mobile, kartu mengambang di atas peta pada desktop */
+    .panel {
+        @apply z-10 flex max-h-[48%] w-full shrink-0 flex-col overflow-hidden rounded-t-2xl bg-white shadow-float ring-1 ring-ink/10 md:absolute md:left-3 md:top-3 md:max-h-[calc(100%-1.5rem)] md:w-[340px] md:rounded-2xl md:bg-white/95 md:backdrop-blur;
+    }
+
+    .section-head {
+        @apply flex h-12 items-center gap-x-3 pr-4;
+    }
+
+    .section-toggle {
+        @apply flex h-full min-w-0 flex-1 items-center gap-x-2 pl-4 text-left text-sm font-bold text-ink -outline-offset-2;
+    }
+
+    .section-count {
+        @apply text-xs font-medium tabular-nums text-ink/40;
+    }
+
+    .row {
+        @apply flex min-h-[36px] w-full min-w-0 items-center gap-x-3 py-1.5 pl-4 pr-3 text-left text-sm text-ink/80 -outline-offset-2 transition-colors hover:bg-ink/5 disabled:cursor-not-allowed disabled:text-ink/35 disabled:hover:bg-transparent;
+    }
+
+    .row-active {
+        @apply bg-primary-50 font-semibold text-primary-800 shadow-[inset_3px_0_0_theme(colors.primary.700)] hover:bg-primary-50;
+    }
+
+    .switch {
+        @apply relative h-5 w-9 shrink-0 cursor-pointer appearance-none rounded-full bg-ink/20 transition-colors checked:bg-primary-700;
+    }
+
+    .switch::after {
+        content: '';
+        @apply absolute left-0.5 top-0.5 h-4 w-4 rounded-full bg-white shadow transition-transform;
+    }
+
+    .switch:checked::after {
+        @apply translate-x-4;
+    }
+
+    /* Kontrol yang mengambang di atas peta */
+    .map-card {
+        @apply rounded-xl bg-white/95 shadow-float ring-1 ring-ink/10 backdrop-blur;
+    }
+
+    .map-btn {
+        @apply flex h-10 w-10 items-center justify-center text-ink transition-colors hover:bg-ink/5;
+    }
+
+    .map-popup {
+        @apply flex min-w-[160px] flex-col gap-y-0.5 text-xs text-ink/70;
+    }
+
+    .map-popup strong {
+        @apply text-sm font-bold leading-snug text-ink;
+    }
+
+    .map-popup dl {
+        @apply mt-1.5 grid grid-cols-[auto_1fr] gap-x-4 gap-y-0.5 border-t border-ink/10 pt-1.5;
+    }
+
+    .map-popup dd {
+        @apply text-right font-semibold tabular-nums text-ink;
+    }
+}
+
+/* Satu-satunya animasi otomatis: panel masuk saat halaman dibuka */
+@media (prefers-reduced-motion: no-preference) {
+    .panel {
+        animation: panel-in 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    }
+
+    @keyframes panel-in {
+        from {
+            opacity: 0;
+            transform: translateY(12px);
+        }
+    }
+}
+
+/* Leaflet: samakan dengan UI */
+.leaflet-container {
+    font-family: inherit;
+    background: theme(colors.surface);
+}
+
+.leaflet-container .map-control {
+    cursor: default;
+}
+
+/* Label nama kecamatan: teks langsung di atas peta, tanpa kotak */
+.leaflet-tooltip.area-label {
+    @apply border-0 bg-transparent p-0 text-xs font-bold text-primary-900 shadow-none;
+    text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 6px #fff;
+}
+
+.leaflet-popup-content-wrapper {
+    @apply rounded-xl shadow-float ring-1 ring-ink/10;
+}
+
+.leaflet-popup-content {
+    margin: 12px 30px 12px 14px;
+}
+
+.leaflet-popup-tip {
+    @apply shadow-none;
+}
+
+.leaflet-control-scale-line {
+    @apply border-ink/60 bg-white/70 text-[10px] font-medium text-ink;
+}
+
+.leaflet-container .leaflet-control-attribution {
+    @apply rounded-tl-md bg-white/70 text-[10px] text-ink/60;
 }
 
 ::-webkit-scrollbar {
-    @apply w-2;
+    @apply w-1.5;
 }
-  
-::-webkit-scrollbar-track {
-    @apply rounded-full;
-}
-  
+
 ::-webkit-scrollbar-thumb {
-    @apply bg-primary rounded-full;
+    @apply rounded-full bg-ink/20;
 }

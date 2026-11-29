@@ -3,11 +3,11 @@ import { dataAdministrasi } from "./Utils"
 import { connect } from 'react-redux';
 import { setIndexLocADM,setShowADM } from '../middleware/Reducer'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { faCaretDown,faCaretUp } from '@fortawesome/free-solid-svg-icons'
+import { faChevronDown, faLocationCrosshairs } from '@fortawesome/free-solid-svg-icons'
 
 
-function MenuAdministrasi({setIndexLocADM,setShowADM}) {
-    const [isShow,setIsShow] = useState(false)
+function MenuAdministrasi({setIndexLocADM,setShowADM,indexLocADM}) {
+    const [isShow,setIsShow] = useState(true)
     const [isHide,setIsHide] = useState(true)
 
     function flyToLocation(index) {
@@ -23,38 +23,37 @@ function MenuAdministrasi({setIndexLocADM,setShowADM}) {
         }
     }
 
-    const handleCheckboxClick = (event) => {
-        event.stopPropagation()
-      };
-    
     useEffect(() => {
         setShowADM(isHide)
     },[isHide])
 
     return (
-        <div>
-            <div className={`w-full h-10 bg-white px-3 flex text-primary justify-between items-center shadow-md z-20 ${isShow? 'rounded-t-lg':'rounded-lg'} hover:bg-gray-100`} onClick={resetLocation}>
-                <div className='w-fit h-full flex justify-center items-center gap-x-2'>
-                    <input type='checkbox' checked={isHide} onChange={() => setIsHide(!isHide)} onClick={handleCheckboxClick} />
-                    <span className="text-sm font-semibold flex">Daerah Administrasi</span>
-                </div>
-                {
-                    !isShow?
-                    <FontAwesomeIcon icon={faCaretDown} />
-                    :
-                    <FontAwesomeIcon icon={faCaretUp} />
-                }
+        <section className="panel-section">
+            <div className="section-head">
+                <button type='button' className='section-toggle' aria-expanded={isShow} onClick={resetLocation}>
+                    <FontAwesomeIcon icon={faChevronDown} className={`h-3 w-3 text-ink/40 transition-transform ${isShow?'':'-rotate-90'}`} />
+                    <span>Kecamatan</span>
+                    <span className="section-count">{dataAdministrasi.length}</span>
+                </button>
+                <input type='checkbox' role='switch' aria-label='Tampilkan batas kecamatan di peta' className='switch' checked={isHide} onChange={() => setIsHide(!isHide)} />
             </div>
-            <div className={`menu-legend ${isShow?'max-h-fit rounded-b-lg':'max-h-0'}`}>
-                {
-                    dataAdministrasi.map((query,index)=>
-                    <div key={index} onClick={()=>flyToLocation(index)} className={`w-full h-10 px-2 ${isHide?"bg-white text-black hover:bg-gray-100":"bg-gray-100 text-gray-500"} flex justify-start items-center border-t`}>
-                        <span className="text-sm ">{query}</span>
-                    </div>
-                    )
-                }
-            </div>
-        </div>
+            {
+                isShow &&
+                <ul className="pb-2">
+                    {
+                        dataAdministrasi.map((query,index)=>
+                        <li key={index}>
+                            <button type='button' disabled={!isHide} aria-pressed={indexLocADM===index} onClick={()=>flyToLocation(index)}
+                                className={`row group ${indexLocADM===index && isHide?'row-active':''}`}>
+                                <span className="flex-1">{query}</span>
+                                <FontAwesomeIcon icon={faLocationCrosshairs} className={`h-3.5 w-3.5 ${indexLocADM===index && isHide?'text-primary-700':'text-ink/0 group-hover:text-ink/40 group-disabled:text-ink/0'}`} />
+                            </button>
+                        </li>
+                        )
+                    }
+                </ul>
+            }
+        </section>
     )
 }
 

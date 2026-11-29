@@ -1,35 +1,42 @@
 import 'leaflet/dist/leaflet.css'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { faCompass } from '@fortawesome/free-solid-svg-icons'
 import MapsWrapper from './components/MapsWrapper'
 import MenuAdministrasi from './components/MenuAdministrasi'
 import MenuStreet from './components/MenuStreet'
+import { dataAdministrasi, dataTotalStreet, streetLengthKm, formatNumber } from './components/Utils'
+
+const totalRuas = dataTotalStreet.reduce((a,b) => a + b, 0)
+const totalKm = streetLengthKm.reduce((a,b) => a + b, 0)
 
 function App() {
 
   return(
-    <div className="flex flex-col h-screen w-screen">
-      <nav className="w-full h-12 bg-white flex justify-start items-center px-4">
-        <div className='w-fit h-full flex justify-start items-center gap-x-2'>
-          <div className='w-8 h-8 bg-primary'></div>
-          <span className='text-lg font-bold text-primary'>WEBGIS PROTOTYPE</span>
+    // Mobile: peta di atas, panel jadi sheet di bawah. Desktop: peta penuh, panel mengambang di kiri.
+    <div className="relative flex h-screen w-full flex-col-reverse overflow-hidden bg-surface text-ink md:block">
+      <aside className="panel">
+        <header className="shrink-0 border-b border-ink/10 px-4 pb-4 pt-4">
+          <div className='flex items-center gap-x-3'>
+            <div className='flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-ink text-white'>
+              <FontAwesomeIcon icon={faCompass} className='h-5 w-5' />
+            </div>
+            <div>
+              <h1 className='text-xl font-extrabold leading-none tracking-tight'>Jakarta Utara</h1>
+              <p className='mt-1 text-xs font-medium text-ink/60'>WebGIS Prototype</p>
+            </div>
+          </div>
+          <p className='mt-3 text-sm leading-relaxed text-ink/70'>
+            {dataAdministrasi.length} kecamatan dan {formatNumber(totalRuas)} ruas jalan sepanjang {formatNumber(totalKm)} km.
+          </p>
+        </header>
+        <div className='min-h-0 flex-1 divide-y divide-ink/10 overflow-y-auto'>
+          <MenuAdministrasi />
+          <MenuStreet />
         </div>
-      </nav>
-      <div className='w-full h-full flex bg-gray-700 overflow-hidden'>
-        <aside className="side-menu">
-          <div className='w-full h-fit flex flex-col gap-y-1'>
-            <MenuAdministrasi />
-            <MenuStreet />
-          </div>
-          <div className='w-full h-fit flex flex-col justify-center items-center'>
-            <span className='text-lg text-gray-500 font-bold'>MENU DATA</span>
-            <span className='text-sm text-gray-500 '>Pilih data untuk menampilkan di peta</span>
-          </div>
-        </aside>
-        <main className="flex-1 bg-gray-300 w-full h-full">
-          <div className='w-full h-full'>
-            <MapsWrapper />
-          </div>
-        </main>
-      </div>
+      </aside>
+      <main className="min-h-0 flex-1 md:absolute md:inset-0">
+        <MapsWrapper />
+      </main>
     </div>
   )
 }
