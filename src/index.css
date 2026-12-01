@@ -28,7 +28,7 @@
     }
 
     .row {
-        @apply flex min-h-[36px] w-full min-w-0 items-center gap-x-3 py-1.5 pl-4 pr-3 text-left text-sm text-ink/80 -outline-offset-2 transition-colors hover:bg-ink/5 disabled:cursor-not-allowed disabled:text-ink/35 disabled:hover:bg-transparent;
+        @apply flex min-h-[36px] w-full min-w-0 items-center gap-x-3 py-1.5 pl-4 pr-3 text-left text-sm text-ink/80 -outline-offset-2 transition-colors hover:bg-ink/5 disabled:cursor-not-allowed disabled:text-ink/40 disabled:hover:bg-transparent;
     }
 
     .row-active {
